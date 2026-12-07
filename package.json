@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node backend/src/server.js",
     "backend": "cd backend && npm start",
-    "install:all": "cd backend && npm install",
+    "frontend": "cd frontend && npm run dev",
+    "install:all": "cd backend && npm install && cd ../frontend && npm install",
     "test": "node --test tests/store.test.js",
     "generate-data": "node backend/src/data/generateLargeData.js"
   },
