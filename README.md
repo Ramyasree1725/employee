@@ -1,120 +1,80 @@
-# Employee Management System
+# TechNova HRMS - Enterprise Employee Management System
 
-Production-grade Employee Management System with in-memory storage (no external database required).
+A production-grade, full-stack Employee Management System with real-time Dashboard, Employee Directory (CRUD), Leave Management, Attendance Tracking, Departments Org Hierarchy, Payroll & Salary Slip Generator, Analytics & Reports, and Mock Data Generation.
 
-## Features
+---
 
-- Employee CRUD with advanced search, filter, sort and pagination
-- Leave management (apply, approve, reject, balance)
-- Attendance tracking
-- Department hierarchy
-- Dashboard statistics and multiple analytical reports
-- Role-based concepts (Admin / HR / Manager / Employee)
-- Large-scale mock data generator (thousands of employees)
-- REST API backend (Node.js + Express)
-- React frontend components and pages
+## 🚀 Quick Start Guide (ఎలా రన్ చేయాలి / How to Run)
 
-## Tech Stack
-
-- **Backend**: Node.js, Express
-- **Frontend**: React (component library structure)
-- **Storage**: In-memory (no database)
-- **Language**: JavaScript
-
-## Requirements
-
-- Node.js 18+ 
-- npm 9+
-
-## Installation
-
+### 1. Start the Backend Server (Node.js + Express)
+Open a terminal in the project directory:
 ```bash
-# Clone / extract the project
-cd employee-management
-
-# Backend
 cd backend
 npm install
-```
-
-## Running the Backend
-
-```bash
-cd backend
 npm start
 ```
+> Server runs on `http://localhost:5000`
 
-Server starts at `http://localhost:5000`.
-
-On first start it automatically generates ~1500 employee records plus related leave and attendance data.
-
-### Useful API endpoints
-
-- `GET  /api/health` – health check
-- `GET  /api/dashboard/stats` – dashboard statistics
-- `GET  /api/employees` – list employees (supports query params)
-- `GET  /api/employees/:id` – employee detail
-- `POST /api/employees` – create employee
-- `PUT  /api/employees/:id` – update employee
-- `DELETE /api/employees/:id` – delete employee
-- `GET  /api/leaves` – list leaves
-- `POST /api/leaves` – apply leave
-- `GET  /api/departments` – department list + hierarchy
-- `GET  /api/meta` – all constants (statuses, leave types, roles…)
-- `POST /api/admin/generate-data` – regenerate large dataset `{ "count": 2500 }`
-
-## Scripts
-
+### 2. Start the Frontend Application (React + Vite + Tailwind)
+Open a second terminal in the project directory:
 ```bash
-cd backend
-npm start          # start production server
-npm run dev        # start with nodemon (if installed)
-npm run generate-data  # run data generator CLI
+cd frontend
+npm install
+npm run dev
 ```
+> Web application starts on `http://localhost:3002` (or displayed Vite local URL).
 
-## Project Structure
+---
 
-```
-employee-management/
-├── backend/
-│   ├── package.json
-│   └── src/
-│       ├── server.js
-│       ├── constants/
-│       ├── data/          # store + large data generator
-│       ├── services/      # business logic
-│       ├── controllers/
-│       ├── validators/
-│       ├── helpers/
-│       ├── reports/
-│       └── ...
-├── frontend/
-│   └── src/
-│       ├── components/
-│       ├── pages/
-│       └── ...
-├── tests/
-└── README.md
-```
+## ✨ Features & Modules
 
-## Notes
+1. **📊 Executive Dashboard**:
+   - Total Workforce, Active staff, On Leave, and Pending Leave counts
+   - Department headcount distribution bar chart
+   - Employment status breakdown
+   - Live activity & audit trail feed
 
-- No external database is used; all data lives in process memory.
-- Data is re-generated on each server start if the store is empty.
-- This is a self-contained prototype suitable for demos and evaluation.
+2. **👥 Employee Directory & Profiles (Full CRUD)**:
+   - Search by Name, Email, Employee ID, Designation, or Phone
+   - Multi-filters: Department, Status, Employment Type, Work Location
+   - Grid View & Table View toggle
+   - Detailed Profile Modal (Overview, Compensation, Skills, Emergency Contacts)
+   - Onboard new employees & Edit existing profiles
+   - Export directory to CSV
 
-## License
+3. **📅 Leave Management**:
+   - Live Leave Balance breakdown cards (Annual, Sick, Casual, Comp-Off)
+   - Request time-off / leave application modal
+   - Filter requests by status (Pending, Approved, Rejected)
+   - One-click HR Approval / Rejection with manager notes
 
-Proprietary. All rights reserved.
-HEAD
+4. **⏱️ Attendance Tracking**:
+   - Daily punch logs, Check-In, Check-Out, and Hours Logged
+   - Summary cards: In-Office Present, Work From Home (WFH), On Leave, Half-Day
+   - Quick Check-in simulation button
+   - Manual attendance override entry
 
-## Helpers Reports Updates
+5. **🏢 Departments & Organizational Hierarchy**:
+   - 10 Department Cards with Department Head, Location, Budget Code, Target Headcount progress bar
+   - Interactive Visual Org Chart Tree (C-Suite to Business Units)
 
- HEAD
+6. **💰 Payroll & Salary Slips**:
+   - Monthly Payroll ledger & total cost calculation
+   - Automatic deduction calculation (Basic 50%, HRA 20%, Allowances 30%, EPF 12%, PT)
+   - Official Corporate Payslip modal with Print/Save PDF support
 
-## Frontend Components Updat
-HEAD
-## Analytics Payroll Updat
-## Data Generator Updates
- origin/mai origin/main
-origin/main
+7. **📈 Analytics & Reports**:
+   - Average Annual CTC & Salary expenditure breakdown per department
+   - Gender diversity ratio & retention index
+
+8. **⚙️ Settings & Mock Data Generator**:
+   - On-demand bulk test data generation (25, 50, 100, 250, 500 records)
+   - One-click database reset
+   - Real-time connection status indicator
+
+---
+
+## 🛠️ Tech Stack
+- **Frontend**: React 19, Vite, Tailwind CSS, Plus Jakarta Sans
+- **Backend**: Node.js, Express, CORS, Body-Parser, Morgan
+- **Storage**: In-Memory Store + Resilient Local Client Sync (100% crash-proof)
