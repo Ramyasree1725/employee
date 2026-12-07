@@ -11,6 +11,7 @@ class InMemoryStore {
     this.employees = [];
     this.leaves = [];
     this.attendance = [];
+    this.workReports = [];
     this.users = [];
     this.departments = [];
     this.auditLogs = [];
@@ -103,21 +104,38 @@ class InMemoryStore {
   getAllEmployees(filters = {}) {
     let result = [...this.employees];
 
-    if (filters.status) {
-      const statuses = Array.isArray(filters.status) ? filters.status : [filters.status];
-      result = result.filter(e => statuses.includes(e.status));
+    if (filters.status && filters.status !== 'ALL') {
+      const statusFilter = String(filters.status).toLowerCase().replace(/[\s_-]+/g, '');
+      result = result.filter(e => {
+        const empStatus = String(e.status || '').toLowerCase().replace(/[\s_-]+/g, '');
+        return empStatus === statusFilter;
+      });
     }
 
-    if (filters.departmentId) {
-      result = result.filter(e => e.departmentId === filters.departmentId);
+    if (filters.departmentId && filters.departmentId !== 'ALL') {
+      const deptFilter = String(filters.departmentId).toLowerCase();
+      result = result.filter(e =>
+        (e.departmentId && e.departmentId.toLowerCase() === deptFilter) ||
+        (e.departmentCode && e.departmentCode.toLowerCase() === deptFilter) ||
+        (e.department && e.department.toLowerCase() === deptFilter)
+      );
     }
 
-    if (filters.employmentType) {
-      result = result.filter(e => e.employmentType === filters.employmentType);
+    if (filters.employmentType && filters.employmentType !== 'ALL') {
+      const typeFilter = String(filters.employmentType).toLowerCase().replace(/[\s_-]+/g, '');
+      result = result.filter(e => {
+        const empType = String(e.employmentType || '').toLowerCase().replace(/[\s_-]+/g, '');
+        return empType === typeFilter;
+      });
     }
 
-    if (filters.locationId) {
-      result = result.filter(e => e.workLocationId === filters.locationId);
+    if (filters.locationId && filters.locationId !== 'ALL') {
+      const locFilter = String(filters.locationId).toLowerCase().replace(/[\s_-]+/g, '');
+      result = result.filter(e => {
+        const locId = String(e.workLocationId || '').toLowerCase().replace(/[\s_-]+/g, '');
+        const locCity = String(e.location || e.workLocationName || '').toLowerCase().replace(/[\s_-]+/g, '');
+        return locId === locFilter || locCity.includes(locFilter) || locFilter.includes(locCity);
+      });
     }
 
     if (filters.managerId) {
@@ -305,6 +323,67 @@ class InMemoryStore {
 
   getAuditLogs(limit = 100) {
     return this.auditLogs.slice(-limit).reverse();
+  }
+
+  // ==================== WORK REPORTS (TWICE DAILY) ====================
+
+  addWorkReport(reportData) {
+    const employee = this.getEmployeeById(reportData.employeeId);
+    const targetDate = reportData.date || new Date().toISOString().split('T')[0];
+    const isMorning = reportData.slot === 'MORNING_TO_AFTERNOON';
+
+    const report = {
+      id: uuidv4(),
+      employeeId: reportData.employeeId,
+      employeeName: employee ? `${employee.firstName} ${employee.lastName}` : (reportData.employeeName || 'Staff Member'),
+      departmentId: employee ? employee.departmentId : (reportData.departmentId || 'dept_eng_001'),
+      designation: employee ? employee.designation : 'Specialist',
+      date: targetDate,
+      slot: reportData.slot || 'MORNING_TO_AFTERNOON',
+      slotLabel: isMorning ? 'Morning to Afternoon (First Half)' : 'Afternoon to Evening / EOD (Second Half)',
+      timeWindow: isMorning ? '09:30 AM - 01:30 PM' : '02:00 PM - 06:30 PM',
+      taskTitle: reportData.taskTitle || 'Daily Task Update',
+      taskDescription: reportData.taskDescription || '',
+      deliverables: reportData.deliverables || '',
+      hoursSpent: parseFloat(reportData.hoursSpent) || (isMorning ? 4.0 : 4.5),
+      status: reportData.status || 'COMPLETED',
+      blockers: reportData.blockers || 'None',
+      submittedAt: new Date().toISOString(),
+      managerReview: {
+        status: 'PENDING',
+        feedback: '',
+        reviewedBy: ''
+      }
+    };
+
+    this.workReports.unshift(report);
+    this.addAuditLog('WORK_REPORT_SUBMITTED', `${report.employeeName} submitted ${report.slotLabel} for ${targetDate}`);
+    return report;
+  }
+
+  getAllWorkReports(filters = {}) {
+    let result = [...this.workReports];
+    if (filters.date) result = result.filter(r => r.date === filters.date);
+    if (filters.slot && filters.slot !== 'ALL') result = result.filter(r => r.slot === filters.slot);
+    if (filters.departmentId && filters.departmentId !== 'ALL') result = result.filter(r => r.departmentId === filters.departmentId);
+    if (filters.employeeId) result = result.filter(r => r.employeeId === filters.employeeId);
+    if (filters.status && filters.status !== 'ALL') result = result.filter(r => r.status === filters.status);
+    return result;
+  }
+
+  reviewWorkReport(id, feedback = '', reviewerName = 'Office Head') {
+    const idx = this.workReports.findIndex(r => r.id === id);
+    if (idx === -1) return null;
+
+    this.workReports[idx].managerReview = {
+      status: 'REVIEWED',
+      feedback,
+      reviewedBy: reviewerName,
+      reviewedAt: new Date().toISOString()
+    };
+
+    this.addAuditLog('WORK_REPORT_REVIEWED', `${reviewerName} reviewed work report of ${this.workReports[idx].employeeName}`);
+    return this.workReports[idx];
   }
 
   // ==================== STATS ====================

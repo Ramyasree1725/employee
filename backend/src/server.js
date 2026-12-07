@@ -150,6 +150,28 @@ app.get('/api/leaves/employee/:employeeId', (req, res) => {
 
 // ==================== ATTENDANCE ====================
 
+app.get('/api/attendance', (req, res) => {
+  try {
+    const targetDate = req.query.date || new Date().toISOString().split('T')[0];
+    let records = store.attendance.filter(a => a.date === targetDate);
+    if (records.length === 0 && store.employees.length > 0) {
+      const { generateAttendanceForEmployee } = require('./data/generateLargeData');
+      const sample = store.employees.filter(e => e.isActive).slice(0, 100);
+      sample.forEach(emp => {
+        const gen = generateAttendanceForEmployee(emp, 1);
+        gen.forEach(r => {
+          r.date = targetDate;
+          store.addAttendance(r);
+        });
+      });
+      records = store.attendance.filter(a => a.date === targetDate);
+    }
+    res.json({ success: true, data: records });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 app.get('/api/attendance/employee/:employeeId', (req, res) => {
   try {
     const { startDate, endDate } = req.query;
@@ -164,6 +186,39 @@ app.post('/api/attendance', (req, res) => {
   try {
     const record = store.addAttendance(req.body);
     res.status(201).json({ success: true, data: record });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== WORK REPORTS (TWICE DAILY) ====================
+
+app.get('/api/work-reports', (req, res) => {
+  try {
+    const reports = store.getAllWorkReports(req.query);
+    res.json({ success: true, data: reports });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+app.post('/api/work-reports', (req, res) => {
+  try {
+    const report = store.addWorkReport(req.body);
+    res.status(201).json({ success: true, data: report });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+app.post('/api/work-reports/:id/review', (req, res) => {
+  try {
+    const { feedback, reviewerName } = req.body;
+    const report = store.reviewWorkReport(req.params.id, feedback, reviewerName || 'Office Head');
+    if (!report) {
+      return res.status(404).json({ success: false, message: 'Work report not found' });
+    }
+    res.json({ success: true, data: report });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
